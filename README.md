@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Themes
+
+Use the sun/moon button in the navbar to switch between dark and light themes. The preference is saved in browser storage. Theme colors are centralized in `app/globals.css` under `:root` and `:root[data-theme="light"]`; update those CSS variables to adjust the global palette.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

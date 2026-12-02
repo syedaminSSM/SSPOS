@@ -1,26 +1,144 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #080c16;
+  --foreground: #e2e8f0;
+  --surface: #0f172a;
+  --surface-raised: #1e293b;
+  --border: #1e293b;
+  --muted: #94a3b8;
+  --palette-slate-50: #f8fafc;
+  --palette-slate-100: #f1f5f9;
+  --palette-slate-200: #e2e8f0;
+  --palette-slate-300: #cbd5e1;
+  --palette-slate-400: #94a3b8;
+  --palette-slate-500: #64748b;
+  --palette-slate-600: #475569;
+  --palette-slate-700: #334155;
+  --palette-slate-800: #1e293b;
+  --palette-slate-900: #0f172a;
+  --palette-slate-950: #080c16;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-raised: #f1f5f9;
+  --border: #e2e8f0;
+  --muted: #475569;
+  --palette-slate-50: #080c16;
+  --palette-slate-100: #0f172a;
+  --palette-slate-200: #1e293b;
+  --palette-slate-300: #334155;
+  --palette-slate-400: #475569;
+  --palette-slate-500: #64748b;
+  --palette-slate-600: #94a3b8;
+  --palette-slate-700: #cbd5e1;
+  --palette-slate-800: #e2e8f0;
+  --palette-slate-900: #f1f5f9;
+  --palette-slate-950: #f8fafc;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-slate-50: var(--palette-slate-50);
+  --color-slate-100: var(--palette-slate-100);
+  --color-slate-200: var(--palette-slate-200);
+  --color-slate-300: var(--palette-slate-300);
+  --color-slate-400: var(--palette-slate-400);
+  --color-slate-500: var(--palette-slate-500);
+  --color-slate-600: var(--palette-slate-600);
+  --color-slate-700: var(--palette-slate-700);
+  --color-slate-800: var(--palette-slate-800);
+  --color-slate-900: var(--palette-slate-900);
+  --color-slate-950: var(--palette-slate-950);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+[data-theme="light"] .text-white:not(.bg-blue-400):not(.bg-blue-500):not(.bg-blue-600):not(.bg-red-600) {
+  color: var(--foreground);
+}
+
+[data-theme="light"] .text-slate-50 {
+  color: #080c16;
+}
+
+[data-theme="light"] .text-slate-100 {
+  color: #0f172a;
+}
+
+[data-theme="light"] .text-slate-200 {
+  color: #1e293b;
+}
+
+[data-theme="light"] .text-slate-300 {
+  color: #334155;
+}
+
+[data-theme="light"] .text-slate-400,
+[data-theme="light"] .text-slate-600 {
+  color: #475569;
+}
+
+[data-theme="light"] .text-slate-500 {
+  color: #64748b;
+}
+
+[data-theme="light"] .text-slate-700 {
+  color: #334155;
+}
+
+[data-theme="light"] .text-slate-800,
+[data-theme="light"] .text-slate-900,
+[data-theme="light"] .text-slate-950 {
+  color: #0f172a;
+}
+
+[data-theme="light"] .bg-white {
+  background-color: var(--surface);
+}
+
+[data-theme="light"] .hover\:bg-slate-200:hover {
+  background-color: #e2e8f0;
+}
+
+[data-theme="light"] .bg-gradient-to-br {
+  --tw-gradient-from: #dbeafe var(--tw-gradient-from-position);
+  --tw-gradient-via: #eff6ff var(--tw-gradient-via-position);
+  --tw-gradient-to: #f8fafc var(--tw-gradient-to-position);
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+html {
+  font-size: clamp(15px, calc(14px + 0.25vw), 16px);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
 }
+
+/* .scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+} */
