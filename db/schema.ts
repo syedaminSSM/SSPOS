@@ -114,8 +114,8 @@ export const customer = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },
   (table) => [
-    uniqueIndex("customer_owner_phone_unique").on(table.createdBy, table.phone),
-    index("customer_owner_name_idx").on(table.createdBy, table.name),
+    uniqueIndex("customer_phone_unique").on(table.phone),
+    index("customer_name_idx").on(table.name),
   ],
 );
 
@@ -137,12 +137,31 @@ export const saleOrder = sqliteTable(
     paymentMethod: text("payment_method", {
       enum: ["cash", "upi", "card", "credit"],
     }),
+    pricingTier: text("pricing_tier", {
+      enum: ["retail", "wholesale", "delivery-wholesale"],
+    })
+      .notNull()
+      .default("retail"),
+    amountPaid: real("amount_paid").notNull().default(0),
+    invoiceNumber: text("invoice_number"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
     completedAt: integer("completed_at", { mode: "timestamp_ms" }),
   },
   (table) => [
     index("sale_order_owner_status_idx").on(table.createdBy, table.status),
+    index("sale_order_owner_pricing_tier_idx").on(
+      table.createdBy,
+      table.pricingTier,
+    ),
+    uniqueIndex("sale_order_invoice_number_unique").on(table.invoiceNumber),
     index("sale_order_customer_idx").on(table.customerId),
   ],
 );
+
+export const invoiceSequence = sqliteTable("invoice_sequence", {
+  pricingTier: text("pricing_tier", {
+    enum: ["retail", "wholesale", "delivery-wholesale"],
+  }).primaryKey(),
+  lastNumber: integer("last_number").notNull().default(100),
+});

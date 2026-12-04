@@ -1,23 +1,13 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import MobileBottomNav from "@/components/BottomNav";
-import Navbar from "@/components/Navbar";
+import AppTopBar from "@/components/AppTopBar";
+import BottomNav from "@/components/BottomNav";
 
 export default function AppChrome() {
-  const pathname = usePathname();
-  const isStandalonePage = ["/login", "/register", "/unauthorized"].includes(
-    pathname,
-  );
-
-  if (isStandalonePage) {
-    return null;
-  }
-
   return (
     <>
-      <Navbar />
-      <MobileBottomNav />
+      <AppTopBar />
+      <BottomNav />
     </>
   );
 }

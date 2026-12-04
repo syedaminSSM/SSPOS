@@ -10,6 +10,14 @@ export const auth = betterAuth({
     provider: "sqlite",
   }),
 
+  trustedOrigins: (request) => {
+    const requestOrigin = request?.headers.get("origin");
+    if (!request || !requestOrigin) return [];
+
+    const appOrigin = new URL(request.url).origin;
+    return requestOrigin === appOrigin ? [appOrigin] : [];
+  },
+
   user: {
     additionalFields: {
       appRole: {

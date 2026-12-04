@@ -3,19 +3,8 @@ export type ProductType =
   | "wholesale"
   | "delivery-wholesale"
   | "custom";
+export type SalePriceTier = Exclude<ProductType, "custom">;
 export type CartOrderUnit = "pack" | "bulk";
-
-// export type Product = {
-//   id: string;
-//   name: string;
-//   brand: string;
-//   category: string;
-//   image: string;
-//   unit: string;
-//   retailPrice: number;
-//   wholesalePrice: number;
-//   mrp: number;
-// };
 
 export type CartItemType = {
   product: Product;
@@ -40,7 +29,27 @@ export type SaleDraft = {
   customer: Customer | null;
   items: CartItemType[];
   total: number;
+  paymentMethod: PaymentMethod;
+  pricingTier: SalePriceTier;
+  amountPaid: number;
   updatedAt: string;
+};
+
+export type CompletedSale = {
+  id: string;
+  invoiceNumber: string;
+  createdAt: string;
+  cashier: {
+    id: string;
+    name: string;
+  };
+  customer: Customer | null;
+  items: CartItemType[];
+  pricingTier: SalePriceTier;
+  paymentMethod: PaymentMethod;
+  total: number;
+  amountPaid: number;
+  credit: number;
 };
 
 export type PackType =

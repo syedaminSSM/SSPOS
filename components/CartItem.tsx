@@ -1,17 +1,12 @@
 "use client";
 
 import { Minus, Plus, X } from "lucide-react";
-import type {
-  CartItemType,
-  CartOrderUnit,
-  ProductType,
-} from "../app/sale/types";
+import type { CartItemType, CartOrderUnit } from "@/app/sale/types";
 
 type CartItemProps = {
   item: CartItemType;
   onQuantityChange: (productId: string, quantity: number) => void;
   onPriceChange: (productId: string, price: number) => void;
-  onTypeChange: (productId: string, type: ProductType) => void;
   onOrderUnitChange: (productId: string, orderUnit: CartOrderUnit) => void;
   onRemove: (productId: string) => void;
 };
@@ -20,7 +15,6 @@ export default function CartItem({
   item,
   onQuantityChange,
   onPriceChange,
-  onTypeChange,
   onOrderUnitChange,
   onRemove,
 }: CartItemProps) {
@@ -31,113 +25,72 @@ export default function CartItem({
       : item.product.packType;
 
   return (
-    <article className="border-b border-slate-800 py-5 last:border-0">
+    <article className="border-b border-slate-800 py-4 last:border-0 sm:py-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center  w-full gap-2">
-            <div className="">
-              <h3 className="text-sm font-semibold text-white">
-                {item.product.name}
-              </h3>
-              
-              {item.product.hindiName && (
-                <p className="mt-0.5 text-xs text-slate-500" lang="hi">
-                  {item.product.hindiName}
-                </p>
-              )}
-            </div>
-           
-            <div className="">
-              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] capitalize text-slate-300">
-                {item.product.category}
-              </span>
-            </div>
-             <p className="mt-1 text-xs text-slate-400">
-                {item.product.brand} · {item.product.unit}
-              </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="text-sm font-semibold leading-5 text-white sm:text-base">
+              {item.product.name}
+            </h3>
+            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] capitalize text-slate-300">
+              {item.product.category}
+            </span>
           </div>
+          <p className="mt-1 text-[11px] text-slate-400 sm:text-xs">
+            {item.product.brand} · {item.product.unit}
+          </p>
+          {item.product.hindiName && (
+            <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs" lang="hi">
+              {item.product.hindiName}
+            </p>
+          )}
         </div>
 
         <button
-          type="button"
-          onClick={() => onRemove(item.product.id)}
           aria-label={`Remove ${item.product.name} from cart`}
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-2 focus-visible:outline-red-400"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-2 focus-visible:outline-red-400 sm:size-10"
+          onClick={() => onRemove(item.product.id)}
+          type="button"
         >
-          <X aria-hidden="true" size={18} />
+          <X aria-hidden="true" size={17} />
         </button>
       </div>
- {/* Instructions: fix it i want 4 columns on full screen and 2 columns on medium and small screen */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-4  md:grid-cols-2"> 
-        <div>
-          <label
-            htmlFor={`type-${item.product.id}`}
-            className="mb-1.5 block text-xs font-medium text-slate-400"
-          >
-            Price tier
-          </label>
-          <select
-            id={`type-${item.product.id}`}
-            value={item.type}
-            onChange={(event) =>
-              onTypeChange(item.product.id, event.target.value as ProductType)
-            }
-            className="h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20"
-          >
-            <option value="retail">
-              Retail · ₹{item.product.retailPrice.toFixed(2)}
-            </option>
-            <option value="wholesale">
-              Wholesale · ₹{item.product.wholesalePrice.toFixed(2)}
-            </option>
-            <option value="delivery-wholesale">
-              Delivery wholesale · ₹
-              {item.product.deliveryWholesalePrice.toFixed(2)}
-            </option>
-            <option value="custom">Custom price</option>
-          </select>
-        </div>
 
-        <div>
-          <label
-            htmlFor={`price-${item.product.id}`}
-            className="mb-1.5 block text-xs font-medium text-slate-400"
-          >
-            Price per {orderUnitLabel} (₹)
-          </label>
-          <input
-            id={`price-${item.product.id}`}
-            type="number"
-            min="0"
-            step="0.01"
-            value={item.price}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              if (Number.isFinite(value) && value >= 0) {
-                onPriceChange(item.product.id, value);
-              }
-            }}
-            className="h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-semibold text-white outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20"
-          />
-        </div>
+      <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+        <label className="text-[11px] font-medium text-slate-400 sm:text-xs">
+          Price / {orderUnitLabel}
+          <span className="relative mt-1 block">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">
+              ₹
+            </span>
+            <input
+              aria-label={`Price per ${orderUnitLabel} for ${item.product.name}`}
+              className="h-10 w-full rounded-lg border border-slate-700 bg-slate-900 pl-7 pr-2 text-sm font-semibold text-white outline-none focus:border-blue-400 sm:h-11"
+              min="0"
+              onChange={(event) => {
+                const price = Number(event.target.value);
+                if (Number.isFinite(price) && price >= 0) {
+                  onPriceChange(item.product.id, price);
+                }
+              }}
+              step="0.01"
+              type="number"
+              value={item.price}
+            />
+          </span>
+        </label>
 
-        <div>
-          <label
-            htmlFor={`order-unit-${item.product.id}`}
-            className="mb-1.5 block text-xs font-medium text-slate-400"
-          >
-            Order as
-          </label>
+        <label className="text-[11px] font-medium text-slate-400 sm:text-xs">
+          Order as
           <select
-            id={`order-unit-${item.product.id}`}
-            value={item.orderUnit}
+            className="mt-1 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white outline-none focus:border-blue-400 sm:h-11 sm:px-3 sm:text-sm"
             onChange={(event) =>
               onOrderUnitChange(
                 item.product.id,
                 event.target.value as CartOrderUnit,
               )
             }
-            className="h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20"
+            value={item.orderUnit}
           >
             <option value="pack">
               {item.product.packType} · {item.product.unit}
@@ -146,55 +99,51 @@ export default function CartItem({
               {item.product.bulkPackType} · {item.product.bulkPackSize} packs
             </option>
           </select>
-        </div>
+        </label>
 
         <div>
-          <p className="mb-1.5 text-xs font-medium text-slate-400">Quantity</p>
-          <div className="flex h-11 items-center justify-between rounded-xl border border-slate-700 bg-slate-900 px-1">
+          <p className="mb-1 text-[11px] font-medium text-slate-400 sm:text-xs">
+            Quantity
+          </p>
+          <div className="flex h-10 items-center justify-between rounded-lg border border-slate-700 bg-slate-900 px-1 sm:h-11">
             <button
-              type="button"
+              aria-label={`Decrease ${item.product.name} quantity`}
+              className="flex size-8 items-center justify-center rounded-md text-slate-300 hover:bg-slate-800 hover:text-white"
               onClick={() =>
                 onQuantityChange(item.product.id, item.quantity - 1)
               }
-              aria-label={`Decrease ${item.product.name} quantity`}
-              className="flex size-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              type="button"
             >
-              <Minus aria-hidden="true" size={15} />
+              <Minus aria-hidden="true" size={14} />
             </button>
-            <span className="min-w-8 text-center text-sm font-semibold text-white">
+            <span className="min-w-7 text-center text-sm font-semibold text-white">
               {item.quantity}
             </span>
             <button
-              type="button"
+              aria-label={`Increase ${item.product.name} quantity`}
+              className="flex size-8 items-center justify-center rounded-md text-slate-300 hover:bg-slate-800 hover:text-white"
               onClick={() =>
                 onQuantityChange(item.product.id, item.quantity + 1)
               }
-              aria-label={`Increase ${item.product.name} quantity`}
-              className="flex size-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              type="button"
             >
-              <Plus aria-hidden="true" size={15} />
+              <Plus aria-hidden="true" size={14} />
             </button>
           </div>
         </div>
-      </div>
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-slate-800 pt-3">
-        <p className="text-xs text-slate-500">
-          {item.quantity} × ₹{item.price.toFixed(2)} per {orderUnitLabel}
-          {item.orderUnit === "bulk" &&
-            ` · ${item.product.bulkPackSize} ${item.product.packType}s each`}
-          {item.product.unitPrice && ` · ${item.product.unitPrice}`}
-        </p>
-        <div className="text-right">
-          <p className="text-xs text-slate-500">Line total</p>
-          <p className="text-lg font-bold text-white">
+        <div className="flex items-end justify-between rounded-lg bg-slate-900/70 px-3 py-2 lg:block lg:bg-transparent lg:px-0 lg:py-0 lg:text-right">
+          <p className="text-[11px] text-slate-500 sm:text-xs">Line total</p>
+          <p className="text-sm font-bold text-white sm:text-base">
             ₹{lineTotal.toFixed(2)}
           </p>
         </div>
       </div>
+      <p className="mt-2 text-[10px] text-slate-500 sm:text-[11px]">
+        {item.quantity} × ₹{item.price.toFixed(2)} per {orderUnitLabel}
+        {item.orderUnit === "bulk" &&
+          ` · ${item.product.bulkPackSize} ${item.product.packType} packs per ${item.product.bulkPackType}`}
+      </p>
     </article>
   );
 }
-
-
-//  There are few updates i want to make in this component. 1. I want to fix the grid, second add proper padding and space in all responsive screen, fix font size in small screeen (reduce the size). 2. add a customer search option on top of the head, a user can search existing customer and if there is no customer found, then user can add a new customer. 3. Add a new field for customer name and mobile number in the cart item component. 4. add a button of save to draft which allow user to save the current cart item with new updateded detil so he can re edit or add more item leter. 5. add acomplete sale button which redirect to print invoice page with share on socialmedia options ()

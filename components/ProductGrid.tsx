@@ -1,9 +1,10 @@
 import ProductCard from "./ProductCard";
-import type { Product } from "../app/sale/types";
+import type { Product, SalePriceTier } from "../app/sale/types";
 
 type ProductGridProps = {
   products: Product[];
   quantities: Record<string, number>;
+  priceTier: SalePriceTier;
   onAdd: (product: Product) => void;
   onIncrease: (product: Product) => void;
   onDecrease: (product: Product) => void;
@@ -12,6 +13,7 @@ type ProductGridProps = {
 export default function ProductGrid({
   products,
   quantities,
+  priceTier,
   onAdd,
   onIncrease,
   onDecrease,
@@ -30,11 +32,12 @@ export default function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {products.map((product) => (
         <ProductCard
           key={product.id}
           product={product}
+          priceTier={priceTier}
           quantity={quantities[product.id] ?? 0}
           onAdd={onAdd}
           onIncrease={onIncrease}

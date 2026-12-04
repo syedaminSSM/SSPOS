@@ -20,6 +20,20 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+### Test on a phone on your local network
+
+Start Next.js so it listens on your network interface:
+
+```bash
+npm run dev -- --hostname 0.0.0.0
+```
+
+On the phone, open `http://<computer-LAN-IP>:3000` (for example,
+`http://192.168.1.25:3000`) rather than `localhost`. Keep the phone on the same
+network and allow the development server through the computer's firewall.
+Authentication uses the current browser origin, so sign-in and registration
+stay on the same host used to open the app.
+
 ## Themes
 
 Use the sun/moon button in the navbar to switch between dark and light themes. The preference is saved in browser storage. Theme colors are centralized in `app/globals.css` under `:root` and `:root[data-theme="light"]`; update those CSS variables to adjust the global palette.

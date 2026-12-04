@@ -15,6 +15,34 @@
       "when": 1792149541431,
       "tag": "0001_useful_lilith",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796203206272,
+      "tag": "0002_square_ink",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796203501699,
+      "tag": "0003_flippant_revanche",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796206613174,
+      "tag": "0004_woozy_captain_universe",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796283850864,
+      "tag": "0005_strange_microbe",
+      "breakpoints": true
     }
   ]
 }

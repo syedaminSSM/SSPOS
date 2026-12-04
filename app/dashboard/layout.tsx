@@ -15,7 +15,7 @@ async function DashboardShell({ children }: DashboardLayoutProps) {
     redirect("/unauthorized");
   }
 
-  return <div className="min-h-screen pb-20 md:pb-0">{children}</div>;
+  return <div className="min-h-screen pb-24">{children}</div>;
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
