@@ -165,3 +165,77 @@ export const invoiceSequence = sqliteTable("invoice_sequence", {
   }).primaryKey(),
   lastNumber: integer("last_number").notNull().default(100),
 });
+
+export const customerCreditPayment = sqliteTable(
+  "customer_credit_payment",
+  {
+    id: text("id").primaryKey(),
+    customerId: text("customer_id")
+      .notNull()
+      .references(() => customer.id, { onDelete: "cascade" }),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    amount: real("amount").notNull(),
+    paymentMethod: text("payment_method", {
+      enum: ["cash", "upi", "card"],
+    }).notNull(),
+    note: text("note"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    check("customer_credit_payment_amount_check", sql`${table.amount} > 0`),
+    index("customer_credit_payment_customer_created_idx").on(
+      table.customerId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const saleReturn = sqliteTable(
+  "sale_return",
+  {
+    id: text("id").primaryKey(),
+    saleId: text("sale_id")
+      .notNull()
+      .references(() => saleOrder.id, { onDelete: "cascade" }),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    sourceItemIndex: integer("source_item_index").notNull(),
+    sourceProductId: text("source_product_id").notNull(),
+    quantity: integer("quantity").notNull(),
+    returnType: text("return_type", {
+      enum: ["same", "different", "cash"],
+    }).notNull(),
+    returnValue: real("return_value").notNull(),
+    replacementProductId: text("replacement_product_id"),
+    replacementQuantity: integer("replacement_quantity"),
+    replacementOrderUnit: text("replacement_order_unit", {
+      enum: ["pack", "bulk"],
+    }),
+    replacementValue: real("replacement_value").notNull().default(0),
+    adjustmentType: text("adjustment_type", {
+      enum: ["none", "refund", "collect"],
+    })
+      .notNull()
+      .default("none"),
+    adjustmentAmount: real("adjustment_amount").notNull().default(0),
+    reason: text("reason", {
+      enum: ["expired", "damaged", "wrong-item", "other"],
+    }).notNull(),
+    note: text("note"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    check(
+      "sale_return_amounts_check",
+      sql`${table.quantity} > 0 AND ${table.returnValue} >= 0 AND ${table.replacementValue} >= 0 AND ${table.adjustmentAmount} >= 0`,
+    ),
+    index("sale_return_sale_created_idx").on(
+      table.saleId,
+      table.sourceItemIndex,
+      table.createdAt,
+    ),
+  ],
+);

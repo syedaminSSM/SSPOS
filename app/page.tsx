@@ -26,6 +26,7 @@ const quickActions = [
   {
     title: "Customers",
     description: "View customers and account balances",
+    href: "/customers",
     icon: Users,
   },
   {

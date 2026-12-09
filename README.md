@@ -38,6 +38,25 @@ stay on the same host used to open the app.
 
 Use the sun/moon button in the navbar to switch between dark and light themes. The preference is saved in browser storage. Theme colors are centralized in `app/globals.css` under `:root` and `:root[data-theme="light"]`; update those CSS variables to adjust the global palette.
 
+## Returns and exchanges
+
+Open **Sales history** and choose **Return** beside a completed invoice. Returns
+can be partial and are capped at the quantity originally sold. Record an
+exchange for the same product, a different catalog product, or a cash refund;
+different-product exchanges let the cashier choose whether to refund or collect
+a cash difference. Select a reason such as expired, damaged, or wrong item.
+
+Returns and cash adjustments are recorded for audit/history; cash is handled by
+the cashier. This app does not currently track inventory, so returned products
+do not change stock counts. Return records also do not change customer-credit
+balances.
+
+Apply the generated database migration before using returns:
+
+```bash
+npm run db:migrate
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

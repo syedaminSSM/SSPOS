@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { requireRole } from "@/lib/role-guard";
-import SaleWorkspace from "../../components/SaleWorkspace";
+import SaleWorkspace from "@/components/sales/workspace/SaleWorkspace";
 
 async function SalesContent() {
   const session = await requireRole(["admin", "manager", "cashier"]);
@@ -33,7 +33,7 @@ function SaleLoading() {
 
 export default function SalesPage() {
   return (
-    <div className="min-h-[calc(100dvh-1rem)] px-1 pb-5 md:h-[calc(100dvh-15.5rem)] md:min-h-0 md:overflow-hidden">
+    <div className="min-h-[calc(100dvh-10rem)] px-1 pb-3 md:h-[calc(100dvh-10.75rem)] md:min-h-0 md:overflow-hidden">
       <Suspense fallback={<SaleLoading />}>
         <SalesContent />
       </Suspense>

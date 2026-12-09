@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ShieldCheck,
   UserRound,
+  UsersRound,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
@@ -229,6 +230,19 @@ export default function AppTopBar() {
                         size={17}
                       />
                       {workspaceLabel}
+                    </Link>
+                    <Link
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200 transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-blue-400"
+                      href="/customers"
+                      onClick={() => setOpenMenu(null)}
+                      role="menuitem"
+                    >
+                      <UsersRound
+                        aria-hidden="true"
+                        className="text-emerald-300"
+                        size={17}
+                      />
+                      Customers
                     </Link>
                     {validRole === "admin" && (
                       <Link

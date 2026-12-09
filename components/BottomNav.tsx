@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { History, Home, ShoppingCart } from "lucide-react";
+import { History, Home, ShoppingCart, WalletCards } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import useHydrated from "@/components/useHydrated";
 
@@ -10,6 +10,7 @@ const navigation = [
   { label: "Home", href: "/", icon: Home },
   { label: "Sales", href: "/sale", icon: ShoppingCart },
   { label: "History", href: "/sales-history", icon: History },
+  { label: "Credits", href: "/credit-history", icon: WalletCards },
 ];
 
 export default function BottomNav() {

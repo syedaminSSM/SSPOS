@@ -1,5 +1,5 @@
-import ProductCard from "./ProductCard";
-import type { Product, SalePriceTier } from "../app/sale/types";
+import ProductCard from "@/components/sales/catalog/ProductCard";
+import type { Product, SalePriceTier } from "@/app/sale/types";
 
 type ProductGridProps = {
   products: Product[];
@@ -32,7 +32,7 @@ export default function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-3">
       {products.map((product) => (
         <ProductCard
           key={product.id}

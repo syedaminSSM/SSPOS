@@ -20,6 +20,7 @@ import { saleQueryKeys } from "@/lib/sale-query-keys";
 
 type SalesHistoryProps = {
   onViewInvoice: (sale: CompletedSale) => void;
+  onReturnSale: (sale: CompletedSale) => void;
 };
 
 type CustomerOption = {
@@ -147,7 +148,10 @@ export function isCompletedSale(value: unknown): value is CompletedSale {
   );
 }
 
-export default function SalesHistory({ onViewInvoice }: SalesHistoryProps) {
+export default function SalesHistory({
+  onViewInvoice,
+  onReturnSale,
+}: SalesHistoryProps) {
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
   const filtersQuery = useQuery({
@@ -432,7 +436,7 @@ export default function SalesHistory({ onViewInvoice }: SalesHistoryProps) {
                     {sale.items.length === 1 ? "product" : "products"}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <div className="text-right">
                     <p className="text-sm font-bold text-white">
                       ₹{sale.total.toFixed(2)}
@@ -443,6 +447,13 @@ export default function SalesHistory({ onViewInvoice }: SalesHistoryProps) {
                       </p>
                     )}
                   </div>
+                  <button
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-500/30 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/10"
+                    onClick={() => onReturnSale(sale)}
+                    type="button"
+                  >
+                    Return
+                  </button>
                   <button
                     className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-700 px-3 text-xs font-semibold text-slate-200 hover:bg-slate-800"
                     onClick={() => onViewInvoice(sale)}

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
-import type { Product, SalePriceTier } from "../app/sale/types";
+import type { Product, SalePriceTier } from "@/app/sale/types";
 
 type ProductCardProps = {
   product: Product;
@@ -68,7 +68,7 @@ export default function ProductCard({
           {product.brand}
         </p>
 
-        <h3 className="mt-0.5 line-clamp-2 min-h-8 text-xs font-semibold leading-4 text-white sm:mt-1 sm:min-h-10 sm:text-sm sm:leading-5">
+        <h3 className="mt-0.5 line-clamp-2 min-h-8 text-xs font-semibold leading-4 text-white sm:mt-1 sm:min-h-5 sm:text-sm sm:leading-5">
           {product.name}
         </h3>
         {product.hindiName && (
