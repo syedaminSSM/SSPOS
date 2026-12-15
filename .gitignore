@@ -36,9 +36,9 @@ yarn-error.log*
 .env.*.local
 
 # SQLite
-storage/database/*.sqlite
-storage/database/*.sqlite-shm
-storage/database/*.sqlite-wal
+# storage/database/*.sqlite
+# storage/database/*.sqlite-shm
+# storage/database/*.sqlite-wal
 
 # Runtime uploads
 storage/product-images/
