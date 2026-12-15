@@ -1,13 +1,22 @@
 "use client";
 
-import { Minus, Plus, X } from "lucide-react";
-import type { CartItemType, CartOrderUnit } from "@/app/sale/types";
+import { useEffect, useRef } from "react";
+import { Check, CheckCheck, Circle, Minus, Plus, X } from "lucide-react";
+import type {
+  CartItemType,
+  CartOrderUnit,
+  DeliveryStatus,
+} from "@/app/sale/types";
 
 type CartItemProps = {
   item: CartItemType;
   onQuantityChange: (productId: string, quantity: number) => void;
   onPriceChange: (productId: string, price: number) => void;
   onOrderUnitChange: (productId: string, orderUnit: CartOrderUnit) => void;
+  onDeliveryStatusChange: (
+    productId: string,
+    status: DeliveryStatus,
+  ) => void;
   onRemove: (productId: string) => void;
 };
 
@@ -16,13 +25,53 @@ export default function CartItem({
   onQuantityChange,
   onPriceChange,
   onOrderUnitChange,
+  onDeliveryStatusChange,
   onRemove,
 }: CartItemProps) {
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTriggered = useRef(false);
   const lineTotal = item.quantity * item.price;
+  const deliveryStatus = item.deliveryStatus ?? "unchecked";
   const orderUnitLabel =
     item.orderUnit === "bulk"
       ? item.product.bulkPackType
       : item.product.packType;
+
+  useEffect(
+    () => () => {
+      if (pressTimer.current) clearTimeout(pressTimer.current);
+    },
+    [],
+  );
+
+  function clearPressTimer() {
+    if (pressTimer.current) {
+      clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+  }
+
+  function advanceDeliveryStatus() {
+    if (longPressTriggered.current) {
+      longPressTriggered.current = false;
+      return;
+    }
+    if (deliveryStatus === "unchecked") {
+      onDeliveryStatusChange(item.product.id, "ready");
+    } else if (deliveryStatus === "ready") {
+      onDeliveryStatusChange(item.product.id, "delivered");
+    }
+  }
+
+  function startLongPress() {
+    clearPressTimer();
+    longPressTriggered.current = false;
+    pressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true;
+      onDeliveryStatusChange(item.product.id, "unchecked");
+      pressTimer.current = null;
+    }, 650);
+  }
 
   return (
     <article className="border-b border-slate-800 py-4 last:border-0 sm:py-5">
@@ -44,6 +93,43 @@ export default function CartItem({
               {item.product.hindiName}
             </p>
           )}
+          <button
+            aria-label={`Delivery status for ${item.product.name}: ${deliveryStatus}. Tap to advance; press and hold to reset.`}
+            className={`mt-2 inline-flex min-h-11 touch-manipulation select-none items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition active:scale-[0.98] ${
+              deliveryStatus === "delivered"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                : deliveryStatus === "ready"
+                  ? "border-blue-500/30 bg-blue-500/10 text-blue-200"
+                  : "border-slate-700 bg-slate-900 text-slate-400"
+            }`}
+            onClick={advanceDeliveryStatus}
+            onContextMenu={(event) => event.preventDefault()}
+            onPointerCancel={() => {
+              clearPressTimer();
+              longPressTriggered.current = false;
+            }}
+            onPointerDown={(event) => {
+              if (event.button === 0) startLongPress();
+            }}
+            onPointerLeave={clearPressTimer}
+            onPointerUp={clearPressTimer}
+            title="Tap: unchecked → ready → delivered. Press and hold to reset."
+            type="button"
+          >
+            {deliveryStatus === "delivered" ? (
+              <CheckCheck aria-hidden="true" size={16} />
+            ) : deliveryStatus === "ready" ? (
+              <Check aria-hidden="true" size={16} />
+            ) : (
+              <Circle aria-hidden="true" size={16} />
+            )}
+            {deliveryStatus === "delivered"
+              ? "Delivered"
+              : deliveryStatus === "ready"
+                ? "Ready to deliver"
+                : "Not checked"}
+            <span className="font-normal opacity-70">· hold to reset</span>
+          </button>
         </div>
 
         <button

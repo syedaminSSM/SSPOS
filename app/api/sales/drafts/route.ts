@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
   const payload = body.value;
-  const parsed = parseOrderInput(payload);
+  const parsed = await parseOrderInput(payload);
   if (!parsed.success) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Draft was not found or is no longer editable." }, { status: 404 });
     }
 
-    await db
+    const [updated] = await db
       .update(saleOrder)
       .set({
         customerId: parsed.data.customerId,
@@ -145,7 +145,20 @@ export async function POST(request: Request) {
         amountPaid,
         updatedAt: now,
       })
-      .where(eq(saleOrder.id, requestedId));
+      .where(
+        and(
+          eq(saleOrder.id, requestedId),
+          eq(saleOrder.createdBy, session.user.id),
+          eq(saleOrder.status, "draft"),
+        ),
+      )
+      .returning({ id: saleOrder.id });
+    if (!updated) {
+      return Response.json(
+        { error: "Draft was not found or is no longer editable." },
+        { status: 404 },
+      );
+    }
     return Response.json({ id: requestedId, total: parsed.total });
   }
 

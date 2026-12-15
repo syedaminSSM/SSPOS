@@ -216,6 +216,14 @@ export default function DraftSelector({
                     {draft.items.length > 3 &&
                       ` · +${draft.items.length - 3} more`}
                   </span>
+                  {(draft.items.some((item) => item.deliveryStatus === "ready") ||
+                    draft.items.some((item) => item.deliveryStatus === "delivered")) && (
+                    <span className="mt-1 block text-[11px] text-emerald-300">
+                      {draft.items.filter((item) => item.deliveryStatus === "ready").length} ready
+                      {" · "}
+                      {draft.items.filter((item) => item.deliveryStatus === "delivered").length} delivered
+                    </span>
+                  )}
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block text-sm font-semibold text-white">

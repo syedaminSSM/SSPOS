@@ -48,13 +48,22 @@ async function AdminContent() {
             Manage your team and workspace at a glance.
           </p>
         </div>
-        <Link
-          className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"
-          href="/sale"
-        >
-          Open sales workspace
-          <span aria-hidden="true">→</span>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"
+            href="/admin/catalog"
+          >
+            Manage catalog
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"
+            href="/sale"
+          >
+            Open sales workspace
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </section>
 
       <section

@@ -26,7 +26,7 @@ export async function PATCH(
     return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
   const payload = body.value;
-  const parsed = parseOrderInput(payload);
+  const parsed = await parseOrderInput(payload);
   if (!parsed.success) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
@@ -202,7 +202,8 @@ export async function PATCH(
       Math.max(0, amountPaid - previousCreditPaid),
     );
 
-    tx.update(saleOrder)
+    const [updated] = tx
+      .update(saleOrder)
       .set({
         customerId: parsed.data.customerId,
         status: "completed",
@@ -215,8 +216,19 @@ export async function PATCH(
         updatedAt: now,
         completedAt: now,
       })
-      .where(eq(saleOrder.id, saleId))
-      .run();
+      .where(
+        and(
+          eq(saleOrder.id, saleId),
+          eq(saleOrder.createdBy, session.user.id),
+          eq(saleOrder.status, "draft"),
+        ),
+      )
+      .returning({ id: saleOrder.id })
+      .all();
+
+    if (!updated) {
+      return { error: "Draft was not found or is no longer editable." };
+    }
 
     if (previousCreditPaid > 0 && parsed.data.customerId) {
       tx.insert(customerCreditPayment)

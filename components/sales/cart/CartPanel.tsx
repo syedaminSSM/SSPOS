@@ -6,6 +6,7 @@ import type {
   CartItemType,
   CartOrderUnit,
   Customer,
+  DeliveryStatus,
   PaymentMethod,
   SaleDraft,
   SalePriceTier,
@@ -47,6 +48,10 @@ type CartPanelProps = {
     productId: string,
     orderUnit: CartOrderUnit,
   ) => void;
+  onDeliveryStatusChange: (
+    productId: string,
+    status: DeliveryStatus,
+  ) => void;
   onRemove: (productId: string) => void;
   onClear: () => void;
 };
@@ -79,6 +84,7 @@ export default function CartPanel({
   onQuantityChange,
   onPriceChange,
   onOrderUnitChange,
+  onDeliveryStatusChange,
   onRemove,
   onClear,
 }: CartPanelProps) {
@@ -161,6 +167,7 @@ export default function CartPanel({
                     item={item}
                     key={item.product.id}
                     onOrderUnitChange={onOrderUnitChange}
+                    onDeliveryStatusChange={onDeliveryStatusChange}
                     onPriceChange={onPriceChange}
                     onQuantityChange={onQuantityChange}
                     onRemove={onRemove}

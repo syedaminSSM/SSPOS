@@ -1,21 +1,63 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   CompletedSale,
+  Product,
   SaleDraft,
   SalePriceTier,
 } from "@/app/sale/types";
 import { isCompletedSale } from "@/components/sales/SalesHistory";
 import { requestJson } from "@/lib/client-api";
-import { products } from "@/app/sale/data";
 import { saleQueryKeys } from "@/lib/sale-query-keys";
 import { getSaleTotals, useSaleStore } from "@/store/sale-store";
 import { useUserStore } from "@/store/user-store";
 
 type ActionState = "idle" | "saving-draft" | "completing";
 type TierPromptAction = "save" | "save-new" | "complete";
+
+type CatalogResponse = {
+  categories: { id: string; name: string; iconPath: string | null }[];
+  products: Product[];
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isCatalogProduct(value: unknown): value is Product {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    typeof value.brand === "string" &&
+    typeof value.category === "string" &&
+    typeof value.image === "string" &&
+    typeof value.unit === "string" &&
+    typeof value.bulkPackSize === "number" &&
+    typeof value.retailPrice === "number" &&
+    typeof value.wholesalePrice === "number" &&
+    typeof value.deliveryWholesalePrice === "number" &&
+    typeof value.mrp === "number"
+  );
+}
+
+function isCatalogResponse(value: unknown): value is CatalogResponse {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.categories) &&
+    value.categories.every(
+      (category) =>
+        isRecord(category) &&
+        typeof category.id === "string" &&
+        typeof category.name === "string" &&
+        (typeof category.iconPath === "string" || category.iconPath === null),
+    ) &&
+    Array.isArray(value.products) &&
+    value.products.every(isCatalogProduct)
+  );
+}
 
 export function useSaleWorkspace(userId: string) {
   const queryClient = useQueryClient();
@@ -32,6 +74,7 @@ export function useSaleWorkspace(userId: string) {
   const changeQuantity = useSaleStore((state) => state.changeQuantity);
   const changePrice = useSaleStore((state) => state.changePrice);
   const changeOrderUnit = useSaleStore((state) => state.changeOrderUnit);
+  const setDeliveryStatus = useSaleStore((state) => state.setDeliveryStatus);
   const changePriceTier = useSaleStore((state) => state.changePriceTier);
   const replaceItems = useSaleStore((state) => state.replaceItems);
   const setCustomer = useSaleStore((state) => state.setCustomer);
@@ -64,6 +107,7 @@ export function useSaleWorkspace(userId: string) {
       changeQuantity,
       changePrice,
       changeOrderUnit,
+      setDeliveryStatus,
       changePriceTier,
       replaceItems,
       clear: clearSale,
@@ -76,6 +120,7 @@ export function useSaleWorkspace(userId: string) {
       changeQuantity,
       changePrice,
       changeOrderUnit,
+      setDeliveryStatus,
       changePriceTier,
       replaceItems,
       clearSale,
@@ -146,9 +191,24 @@ export function useSaleWorkspace(userId: string) {
 
   useEffect(() => setOwner(userId), [setOwner, userId]);
 
+  const catalogQuery = useQuery({
+    queryKey: saleQueryKeys.catalog,
+    staleTime: 30_000,
+    queryFn: async ({ signal }) => {
+      const payload = await requestJson("/api/catalog", { signal });
+      if (!isCatalogResponse(payload)) {
+        throw new Error("The server returned invalid catalog data.");
+      }
+      return payload;
+    },
+  });
+  const products = useMemo(
+    () => catalogQuery.data?.products ?? [],
+    [catalogQuery.data?.products],
+  );
   const categories = useMemo(
-    () => ["All", ...new Set(products.map((product) => product.category))],
-    [],
+    () => ["All", ...catalogQuery.data?.categories.map((category) => category.name) ?? []],
+    [catalogQuery.data?.categories],
   );
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -160,6 +220,7 @@ export function useSaleWorkspace(userId: string) {
         product.hindiName,
         product.brand,
         product.category,
+        product.subCategory,
         product.packType,
         product.bulkPackType,
       ]
@@ -169,7 +230,7 @@ export function useSaleWorkspace(userId: string) {
 
       return inCategory && (!query || searchText.includes(query));
     });
-  }, [search, selectedCategory]);
+  }, [products, search, selectedCategory]);
 
   const totalDue =
     cart.total + (includePreviousCredit ? previousCreditBalance : 0);
@@ -365,6 +426,8 @@ export function useSaleWorkspace(userId: string) {
     cart,
     categories,
     productCount: products.length,
+    catalogLoading: catalogQuery.isPending,
+    catalogError: catalogQuery.error?.message ?? "",
     filteredProducts,
     search,
     setSearch,

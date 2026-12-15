@@ -3,8 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftRight, Banknote, RotateCcw, X } from "lucide-react";
-import type { CompletedSale, SalePriceTier } from "@/app/sale/types";
-import { products } from "@/app/sale/data";
+import type { CompletedSale, Product, SalePriceTier } from "@/app/sale/types";
 import { requestJson } from "@/lib/client-api";
 import { saleQueryKeys } from "@/lib/sale-query-keys";
 
@@ -50,6 +49,30 @@ type ReturnSaleModalProps = {
   onClose: () => void;
   onCompleted: () => void;
 };
+
+function isCatalogProduct(value: unknown): value is Product {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    typeof value.brand === "string" &&
+    typeof value.category === "string" &&
+    typeof value.image === "string" &&
+    typeof value.unit === "string" &&
+    typeof value.bulkPackSize === "number" &&
+    typeof value.retailPrice === "number" &&
+    typeof value.wholesalePrice === "number" &&
+    typeof value.deliveryWholesalePrice === "number"
+  );
+}
+
+function isCatalogPayload(value: unknown): value is { products: Product[] } {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.products) &&
+    value.products.every(isCatalogProduct)
+  );
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -107,8 +130,11 @@ function isSaleReturns(value: unknown): value is SaleReturns {
   );
 }
 
-function getPrice(productId: string, tier: SalePriceTier, orderUnit: "pack" | "bulk") {
-  const product = products.find((entry) => entry.id === productId);
+function getPrice(
+  product: Product | undefined,
+  tier: SalePriceTier,
+  orderUnit: "pack" | "bulk",
+) {
   if (!product) return 0;
   const price =
     tier === "wholesale"
@@ -143,6 +169,17 @@ export default function ReturnSaleModal({
   const [reason, setReason] = useState<ReturnReason>("expired");
   const [note, setNote] = useState("");
 
+  const catalogQuery = useQuery({
+    queryKey: saleQueryKeys.catalog,
+    staleTime: 30_000,
+    queryFn: async ({ signal }) => {
+      const payload = await requestJson("/api/catalog", { signal });
+      if (!isCatalogPayload(payload)) {
+        throw new Error("The server returned invalid catalog data.");
+      }
+      return payload.products;
+    },
+  });
   const returnsQuery = useQuery({
     queryKey: saleQueryKeys.returns(sale.id),
     queryFn: async ({ signal }) => {
@@ -158,6 +195,7 @@ export default function ReturnSaleModal({
   });
 
   const returnableItems = returnsQuery.data?.items ?? [];
+  const catalogProducts = catalogQuery.data ?? [];
   const selectedItem =
     returnableItems.find(
       (item) => String(item.sourceItemIndex) === selectedItemIndex,
@@ -167,12 +205,12 @@ export default function ReturnSaleModal({
     selectedItem && Number.isInteger(returnQuantity) && returnQuantity > 0
       ? Math.round(selectedItem.unitPrice * returnQuantity * 100) / 100
       : 0;
-  const replacement = products.find(
+  const replacement = catalogProducts.find(
     (product) => product.id === replacementProductId,
   );
   const replacementPrice = returnsQuery.data && replacement
     ? getPrice(
-        replacement.id,
+        replacement,
         returnsQuery.data.pricingTier,
         replacementOrderUnit,
       )
@@ -269,7 +307,9 @@ export default function ReturnSaleModal({
       <button
         aria-label="Close return dialog"
         className="absolute inset-0"
-        onClick={onClose}
+        onClick={() => {
+          if (!mutation.isPending) onClose();
+        }}
         type="button"
       />
       <section
@@ -290,7 +330,9 @@ export default function ReturnSaleModal({
           <button
             aria-label="Close return dialog"
             className="flex size-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
-            onClick={onClose}
+            onClick={() => {
+              if (!mutation.isPending) onClose();
+            }}
             type="button"
           >
             <X aria-hidden="true" size={18} />
@@ -459,7 +501,7 @@ export default function ReturnSaleModal({
                         value={replacementProductId}
                       >
                         <option value="">Choose product</option>
-                        {products.map((product) => (
+                        {catalogProducts.map((product) => (
                           <option key={product.id} value={product.id}>
                             {product.name}
                           </option>
@@ -585,7 +627,9 @@ export default function ReturnSaleModal({
               <footer className="mt-5 flex justify-end gap-2 border-t border-slate-800 pt-4">
                 <button
                   className="h-10 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-slate-300 hover:bg-slate-800"
-                  onClick={onClose}
+                  onClick={() => {
+                    if (!mutation.isPending) onClose();
+                  }}
                   type="button"
                 >
                   Cancel

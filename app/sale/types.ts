@@ -5,6 +5,7 @@ export type ProductType =
   | "custom";
 export type SalePriceTier = Exclude<ProductType, "custom">;
 export type CartOrderUnit = "pack" | "bulk";
+export type DeliveryStatus = "unchecked" | "ready" | "delivered";
 
 export type CartItemType = {
   product: Product;
@@ -12,6 +13,7 @@ export type CartItemType = {
   type: ProductType;
   orderUnit: CartOrderUnit;
   price: number;
+  deliveryStatus: DeliveryStatus;
 };
 
 export type Customer = {
@@ -76,11 +78,19 @@ export type BulkPackType =
 
 export type Product = {
   id: string;
+  sku?: string | null;
+  barcode?: string | null;
   name: string;
   hindiName?: string;
+  description?: string | null;
   brand: string;
+  brandId?: string;
   category: string;
+  categoryId?: string;
+  subCategory?: string | null;
+  subCategoryId?: string | null;
   image: string;
+  image2?: string | null;
 
   // Combined quantity and unit, e.g. "80 pieces", "100 g"
   unit: string;

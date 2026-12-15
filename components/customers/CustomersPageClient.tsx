@@ -117,7 +117,6 @@ export default function CustomersPageClient() {
     setAddModalOpen(false);
     setSearch("");
     setPage(1);
-    void customerQuery.refetch();
   }
 
   function requestDelete(customer: CustomerDirectoryEntry) {
@@ -353,10 +352,7 @@ export default function CustomersPageClient() {
         <AddCustomerModal
           customer={editingCustomer}
           onClose={() => setEditingCustomer(null)}
-          onCreated={() => {
-            setEditingCustomer(null);
-            void customerQuery.refetch();
-          }}
+          onCreated={() => setEditingCustomer(null)}
         />
       )}
     </main>

@@ -57,6 +57,13 @@
       "when": 1796737098867,
       "tag": "0007_colossal_wolfsbane",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796808797224,
+      "tag": "0008_amusing_thor",
+      "breakpoints": true
     }
   ]
 }

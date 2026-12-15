@@ -5,6 +5,7 @@ import type {
   CartItemType,
   CartOrderUnit,
   Customer,
+  DeliveryStatus,
   PaymentMethod,
   Product,
   SalePriceTier,
@@ -30,6 +31,7 @@ type SaleStore = CachedSaleState & {
   changeQuantity: (productId: string, quantity: number) => void;
   changePrice: (productId: string, price: number) => void;
   changeOrderUnit: (productId: string, orderUnit: CartOrderUnit) => void;
+  setDeliveryStatus: (productId: string, status: DeliveryStatus) => void;
   changePriceTier: (tier: SalePriceTier) => void;
   replaceItems: (
     items: CartItemType[],
@@ -133,7 +135,17 @@ export const useSaleStore = create<SaleStore>((set, get) => ({
           "state" in parsed &&
           isCachedSaleState(parsed.state)
         ) {
-          restored = parsed.state;
+          restored = {
+            ...parsed.state,
+            items: parsed.state.items.map((item) => ({
+              ...item,
+              deliveryStatus:
+                item.deliveryStatus === "ready" ||
+                item.deliveryStatus === "delivered"
+                  ? item.deliveryStatus
+                  : "unchecked",
+            })),
+          };
         }
       }
     } catch (error) {
@@ -153,7 +165,11 @@ export const useSaleStore = create<SaleStore>((set, get) => ({
     const items = existing
       ? current.items.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? {
+                ...item,
+                quantity: item.quantity + 1,
+                deliveryStatus: "unchecked" as const,
+              }
             : item,
         )
       : [
@@ -164,6 +180,7 @@ export const useSaleStore = create<SaleStore>((set, get) => ({
             type: current.priceTier,
             orderUnit: "pack" as const,
             price: getTierPrice(product, current.priceTier),
+            deliveryStatus: "unchecked" as const,
           },
         ];
     setSaleState(set, get, { items });
@@ -179,7 +196,9 @@ export const useSaleStore = create<SaleStore>((set, get) => ({
       quantity < 1
         ? get().items.filter((item) => item.product.id !== productId)
         : get().items.map((item) =>
-            item.product.id === productId ? { ...item, quantity } : item,
+            item.product.id === productId && item.quantity !== quantity
+              ? { ...item, quantity, deliveryStatus: "unchecked" as const }
+              : item,
           );
     setSaleState(set, get, { items });
   },
@@ -187,8 +206,14 @@ export const useSaleStore = create<SaleStore>((set, get) => ({
   changePrice: (productId, price) => {
     if (!Number.isFinite(price) || price < 0) return;
     const items = get().items.map((item) =>
-      item.product.id === productId
-        ? { ...item, type: "custom" as const, price }
+      item.product.id === productId &&
+      (item.price !== price || item.type !== "custom")
+        ? {
+            ...item,
+            type: "custom" as const,
+            price,
+            deliveryStatus: "unchecked" as const,
+          }
         : item,
     );
     setSaleState(set, get, { items });
@@ -207,18 +232,19 @@ export const useSaleStore = create<SaleStore>((set, get) => ({
         item.type === "custom"
           ? (item.price / previousMultiplier) * nextMultiplier
           : getTierPrice(item.product, item.type) * nextMultiplier;
-      return { ...item, orderUnit, price };
+      return { ...item, orderUnit, price, deliveryStatus: "unchecked" as const };
     });
     setSaleState(set, get, { items });
   },
 
   changePriceTier: (priceTier) => {
     const items = get().items.map((item) =>
-      item.type === "custom"
+      item.type === "custom" || item.type === priceTier
         ? item
         : {
             ...item,
             type: priceTier,
+            deliveryStatus: "unchecked" as const,
             price:
               getTierPrice(item.product, priceTier) *
               (item.orderUnit === "bulk" ? item.product.bulkPackSize : 1),
@@ -228,6 +254,15 @@ export const useSaleStore = create<SaleStore>((set, get) => ({
       items,
       priceTier,
     });
+  },
+
+  setDeliveryStatus: (productId, deliveryStatus) => {
+    const items = get().items.map((item) =>
+      item.product.id === productId
+        ? { ...item, deliveryStatus }
+        : item,
+    );
+    setSaleState(set, get, { items });
   },
 
   replaceItems: (items, priceTier, activeDraftId = null) =>

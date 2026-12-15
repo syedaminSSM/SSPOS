@@ -17,9 +17,14 @@ export async function GET(request: Request) {
   const searchParams = new URL(request.url).searchParams;
   const requestedPage = Number(searchParams.get("page") ?? "1");
   const query = searchParams.get("q")?.trim().slice(0, 100) ?? "";
-  if (!Number.isInteger(requestedPage) || requestedPage < 1) {
+  const maxPage = 1_000;
+  if (
+    !Number.isSafeInteger(requestedPage) ||
+    requestedPage < 1 ||
+    requestedPage > maxPage
+  ) {
     return Response.json(
-      { error: "Page number must be positive." },
+      { error: `Page number must be between 1 and ${maxPage}.` },
       { status: 400 },
     );
   }

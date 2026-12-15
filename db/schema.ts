@@ -9,6 +9,12 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { APP_ROLES } from "@/lib/roles";
+export {
+  brands,
+  categories,
+  products,
+  subCategories,
+} from "./schema/catalog";
 
 export const testTable = sqliteTable("test", {
   id: integer("id").primaryKey({ autoIncrement: true }),

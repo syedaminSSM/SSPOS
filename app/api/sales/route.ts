@@ -81,8 +81,16 @@ export async function GET(request: Request) {
   }
 
   const requestedPage = Number(searchParams.get("page") ?? "1");
-  if (!Number.isInteger(requestedPage) || requestedPage < 1) {
-    return Response.json({ error: "Page number must be positive." }, { status: 400 });
+  const maxPage = 1_000;
+  if (
+    !Number.isSafeInteger(requestedPage) ||
+    requestedPage < 1 ||
+    requestedPage > maxPage
+  ) {
+    return Response.json(
+      { error: `Page number must be between 1 and ${maxPage}.` },
+      { status: 400 },
+    );
   }
 
   const canViewAllCashiers =
@@ -206,7 +214,7 @@ export async function POST(request: Request) {
     );
   }
   const payload = body.value;
-  const parsed = parseOrderInput(payload);
+  const parsed = await parseOrderInput(payload);
   if (!parsed.success) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }

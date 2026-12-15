@@ -1,7 +1,11 @@
-import { products } from "@/app/sale/data";
+import { and, eq, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { brands, categories, products, subCategories } from "@/db/schema";
+import { toCatalogProduct } from "@/lib/catalog";
 import type {
   CartItemType,
   CartOrderUnit,
+  DeliveryStatus,
   ProductType,
   SalePriceTier,
 } from "@/app/sale/types";
@@ -11,8 +15,6 @@ export type OrderInput = {
   items: CartItemType[];
   pricingTier: SalePriceTier;
 };
-
-const productById = new Map(products.map((product) => [product.id, product]));
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -38,9 +40,11 @@ export function parseAmountPaid(value: unknown, total: number): number | null {
   return Math.round(value * 100) / 100;
 }
 
-export function parseOrderInput(value: unknown):
+export async function parseOrderInput(value: unknown):
+  Promise<
   | { success: true; data: OrderInput; total: number }
-  | { success: false; error: string } {
+  | { success: false; error: string }
+  > {
   if (!isRecord(value) || !Array.isArray(value.items)) {
     return { success: false, error: "Order items are required." };
   }
@@ -63,20 +67,62 @@ export function parseOrderInput(value: unknown):
     return { success: false, error: "Choose a valid sale price tier." };
   }
 
-  const items: CartItemType[] = [];
-
+  const rawItems: {
+    value: Record<string, unknown> & { product: Record<string, unknown> };
+    productId: string;
+  }[] = [];
+  const productIds = new Set<string>();
   for (const rawItem of value.items) {
     if (!isRecord(rawItem) || !isRecord(rawItem.product)) {
       return { success: false, error: "Invalid product in order." };
     }
-
     const productId = rawItem.product.id;
-    const product =
-      typeof productId === "string" ? productById.get(productId) : undefined;
-    if (!product) {
-      return { success: false, error: "A product in this order no longer exists." };
+    if (typeof productId !== "string" || productId.length > 100) {
+      return { success: false, error: "Invalid product in order." };
     }
+    productIds.add(productId);
+    rawItems.push({ value: { ...rawItem, product: rawItem.product }, productId });
+  }
+  const productRows = await db
+    .select({
+      product: products,
+      brandName: brands.name,
+      categoryName: categories.name,
+      subCategoryName: subCategories.name,
+    })
+    .from(products)
+    .innerJoin(brands, eq(products.brandId, brands.id))
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .leftJoin(subCategories, eq(products.subCategoryId, subCategories.id))
+    .where(
+      and(
+        inArray(products.id, [...productIds]),
+        eq(products.isActive, true),
+        eq(brands.isActive, true),
+        eq(categories.isActive, true),
+      ),
+    );
+  const productById = new Map(
+    productRows.map((row) => [
+      row.product.id,
+      toCatalogProduct({
+        ...row.product,
+        brandName: row.brandName,
+        categoryName: row.categoryName,
+        subCategoryName: row.subCategoryName,
+      }),
+    ]),
+  );
+  const items: CartItemType[] = [];
 
+  for (const { value: rawItem, productId } of rawItems) {
+    const product = productById.get(productId);
+    if (!product) {
+      return {
+        success: false,
+        error: "A product in this order is unavailable or no longer active.",
+      };
+    }
     const quantity = rawItem.quantity;
     if (
       typeof quantity !== "number" ||
@@ -103,6 +149,14 @@ export function parseOrderInput(value: unknown):
     if (orderUnit !== "pack" && orderUnit !== "bulk") {
       return { success: false, error: `Invalid order unit for ${product.name}.` };
     }
+    const deliveryStatus = rawItem.deliveryStatus ?? "unchecked";
+    if (
+      deliveryStatus !== "unchecked" &&
+      deliveryStatus !== "ready" &&
+      deliveryStatus !== "delivered"
+    ) {
+      return { success: false, error: `Invalid delivery status for ${product.name}.` };
+    }
 
     let price: number;
     if (type === "custom") {
@@ -125,7 +179,7 @@ export function parseOrderInput(value: unknown):
         packPrice[type] * (orderUnit === "bulk" ? product.bulkPackSize : 1);
     }
 
-    items.push({ product, quantity, type, orderUnit, price });
+    items.push({ product, quantity, type, orderUnit, price, deliveryStatus });
   }
 
   const total = Math.round(
@@ -162,11 +216,47 @@ export function parsePaymentMethod(
 
 export function parseStoredItems(value: string): CartItemType[] {
   const parsed: unknown = JSON.parse(value);
-  const validated = parseOrderInput({ items: parsed });
-  if (!validated.success) {
-    throw new Error(`Stored sale items are invalid: ${validated.error}`);
+  if (!Array.isArray(parsed)) {
+    throw new Error("Stored sale items are invalid: expected an array.");
   }
-  return validated.data.items;
+  return parsed.map((rawItem, index) => {
+    if (
+      !isRecord(rawItem) ||
+      !isRecord(rawItem.product) ||
+      typeof rawItem.product.id !== "string" ||
+      typeof rawItem.product.name !== "string" ||
+      typeof rawItem.product.brand !== "string" ||
+      typeof rawItem.product.category !== "string" ||
+      typeof rawItem.product.image !== "string" ||
+      typeof rawItem.product.unit !== "string" ||
+      typeof rawItem.product.mrp !== "number" ||
+      !Number.isFinite(rawItem.product.mrp) ||
+      typeof rawItem.product.bulkPackSize !== "number" ||
+      !Number.isInteger(rawItem.product.bulkPackSize) ||
+      rawItem.product.bulkPackSize < 1 ||
+      typeof rawItem.quantity !== "number" ||
+      !Number.isInteger(rawItem.quantity) ||
+      rawItem.quantity < 1 ||
+      typeof rawItem.price !== "number" ||
+      !Number.isFinite(rawItem.price) ||
+      (rawItem.deliveryStatus !== undefined &&
+        rawItem.deliveryStatus !== "unchecked" &&
+        rawItem.deliveryStatus !== "ready" &&
+        rawItem.deliveryStatus !== "delivered") ||
+      (rawItem.type !== "retail" &&
+        rawItem.type !== "wholesale" &&
+        rawItem.type !== "delivery-wholesale" &&
+        rawItem.type !== "custom") ||
+      (rawItem.orderUnit !== "pack" && rawItem.orderUnit !== "bulk")
+    ) {
+      throw new Error(`Stored sale item ${index + 1} is invalid.`);
+    }
+    return {
+      ...(rawItem as CartItemType),
+      deliveryStatus:
+        (rawItem.deliveryStatus as DeliveryStatus | undefined) ?? "unchecked",
+    };
+  });
 }
 
 export type { CartOrderUnit, ProductType };

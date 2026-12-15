@@ -1,10 +1,15 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "@/db";
-import { saleOrder, saleReturn } from "@/db/schema";
+import {
+  brands,
+  categories,
+  products as catalogProducts,
+  saleOrder,
+  saleReturn,
+} from "@/db/schema";
 import { readJsonBody } from "@/lib/api-json";
 import { getApiSession } from "@/lib/api-session";
-import { products } from "@/app/sale/data";
 import { parseStoredItems } from "@/lib/sale-orders";
 
 type AdjustmentType = "none" | "refund" | "collect";
@@ -23,24 +28,6 @@ function canAccessSale(
   userId: string,
 ) {
   return createdBy === userId || role === "admin" || role === "manager";
-}
-
-function getProductPrice(
-  productId: string,
-  pricingTier: "retail" | "wholesale" | "delivery-wholesale",
-  orderUnit: "pack" | "bulk",
-) {
-  const product = products.find((entry) => entry.id === productId);
-  if (!product) return null;
-  const packPrice =
-    pricingTier === "wholesale"
-      ? product.wholesalePrice
-      : pricingTier === "delivery-wholesale"
-        ? product.deliveryWholesalePrice
-        : product.retailPrice;
-  return roundMoney(
-    packPrice * (orderUnit === "bulk" ? product.bulkPackSize : 1),
-  );
 }
 
 export async function GET(
@@ -274,14 +261,37 @@ export async function POST(
           status: 400 as const,
         };
       }
-      const unitPrice = getProductPrice(
-        requestedProductId,
-        sale.pricingTier,
-        requestedOrderUnit,
-      );
-      if (unitPrice === null) {
+      const [replacementProduct] = tx
+        .select({
+          product: catalogProducts,
+        })
+        .from(catalogProducts)
+        .innerJoin(brands, eq(catalogProducts.brandId, brands.id))
+        .innerJoin(categories, eq(catalogProducts.categoryId, categories.id))
+        .where(
+          and(
+            eq(catalogProducts.id, requestedProductId),
+            eq(catalogProducts.isActive, true),
+            eq(brands.isActive, true),
+            eq(categories.isActive, true),
+          ),
+        )
+        .limit(1)
+        .all();
+      if (!replacementProduct) {
         return { error: "The replacement product was not found.", status: 400 as const };
       }
+      const pricePaise =
+        sale.pricingTier === "wholesale"
+          ? replacementProduct.product.wholesalePricePaise
+          : sale.pricingTier === "delivery-wholesale"
+            ? replacementProduct.product.deliveryWholesalePricePaise
+            : replacementProduct.product.retailPricePaise;
+      const unitPrice =
+        (pricePaise / 100) *
+        (requestedOrderUnit === "bulk"
+          ? replacementProduct.product.bulkPackSize
+          : 1);
       if (
         (adjustmentType === "none" && recordedAdjustmentAmount !== 0) ||
         (adjustmentType !== "none" && recordedAdjustmentAmount <= 0)

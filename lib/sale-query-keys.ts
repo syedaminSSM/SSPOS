@@ -1,4 +1,5 @@
 export const saleQueryKeys = {
+  catalog: ["catalog"] as const,
   drafts: ["sales", "drafts"] as const,
   history: (search: string) => ["sales", "history", search] as const,
   historyFilters: ["sales", "history-filters"] as const,

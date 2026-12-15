@@ -32,9 +32,20 @@ export default function SaleWorkspace({
       <div className="shrink-0 pt-1">
         <SaleHeader userName={sale.currentUser?.name ?? userName} />
       </div>
+      {sale.catalogError && (
+        <p
+          className="mb-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200"
+          role="alert"
+        >
+          Unable to load the product catalog: {sale.catalogError}
+        </p>
+      )}
 
       {/* Desktop uses two fixed panes; mobile keeps catalog and page scrolling natural. */}
-      <div className="flex flex-col gap-5 md:grid md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)] md:gap-5 md:overflow-hidden xl:gap-6">
+      <div
+        inert={sale.actionState !== "idle"}
+        className="flex flex-col gap-5 md:grid md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)] md:gap-5 md:overflow-hidden xl:gap-6"
+      >
         <ProductCatalog
           cart={sale.cart}
           categories={sale.categories}
@@ -72,6 +83,7 @@ export default function SaleWorkspace({
             onLoadDraft={sale.loadDraft}
             onNewSale={sale.startNewSale}
             onOrderUnitChange={sale.cart.changeOrderUnit}
+            onDeliveryStatusChange={sale.cart.setDeliveryStatus}
             onPaymentMethodChange={sale.setPaymentMethod}
             onPriceChange={sale.cart.changePrice}
             onQuantityChange={sale.cart.changeQuantity}
