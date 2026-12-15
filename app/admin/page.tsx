@@ -1,12 +1,15 @@
 import { desc } from "drizzle-orm";
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import AdminUsersTable from "@/components/AdminUsersTable";
 import { db } from "@/db";
 import { user } from "@/db/schema";
 import type { AppRole } from "@/lib/roles";
 
 async function AdminContent() {
+  await connection();
+
   const users = await db
     .select({
       id: user.id,
