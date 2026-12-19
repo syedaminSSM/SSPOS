@@ -50,7 +50,7 @@ export default function AdminUsersTable({ users }: { users: AdminUser[] }) {
         </label>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-left text-sm">
+        <table className="w-full min-w-170 text-left text-sm">
           <thead className="bg-slate-950/50 text-xs uppercase tracking-wider text-slate-500">
             <tr>
               <th className="px-6 py-3.5 font-semibold" scope="col">
@@ -72,7 +72,7 @@ export default function AdminUsersTable({ users }: { users: AdminUser[] }) {
               <tr className="transition hover:bg-slate-800/40" key={member.id}>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/30 to-violet-500/30 text-sm font-bold text-blue-100 ring-1 ring-white/10">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-500/30 to-violet-500/30 text-sm font-bold text-blue-100 ring-1 ring-white/10">
                       {getInitials(member.name)}
                     </span>
                     <div className="min-w-0">

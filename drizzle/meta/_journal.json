@@ -64,6 +64,13 @@
       "when": 1796808797224,
       "tag": "0008_amusing_thor",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797687149077,
+      "tag": "0009_remove-demo-catalog",
+      "breakpoints": true
     }
   ]
 }

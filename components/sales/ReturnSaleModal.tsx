@@ -6,10 +6,13 @@ import { ArrowLeftRight, Banknote, RotateCcw, X } from "lucide-react";
 import type { CompletedSale, Product, SalePriceTier } from "@/app/sale/types";
 import { requestJson } from "@/lib/client-api";
 import { saleQueryKeys } from "@/lib/sale-query-keys";
-
-type ReturnMode = "same" | "different" | "cash";
-type AdjustmentType = "none" | "refund" | "collect";
-type ReturnReason = "expired" | "damaged" | "wrong-item" | "other";
+import type {
+  AdjustmentType,
+  ReturnHistory,
+  ReturnMode,
+  ReturnReason,
+  ReturnReceiptData,
+} from "@/components/sales/return-types";
 
 type ReturnableItem = {
   sourceItemIndex: number;
@@ -21,23 +24,6 @@ type ReturnableItem = {
   returnedQuantity: number;
 };
 
-type ReturnHistory = {
-  id: string;
-  sourceItemIndex: number;
-  sourceProductId: string;
-  quantity: number;
-  returnType: ReturnMode;
-  returnValue: number;
-  replacementProductId: string | null;
-  replacementQuantity: number | null;
-  replacementValue: number;
-  adjustmentType: AdjustmentType;
-  adjustmentAmount: number;
-  reason: ReturnReason;
-  note: string | null;
-  createdAt: string;
-};
-
 type SaleReturns = {
   items: ReturnableItem[];
   pricingTier: SalePriceTier;
@@ -47,7 +33,7 @@ type SaleReturns = {
 type ReturnSaleModalProps = {
   sale: CompletedSale;
   onClose: () => void;
-  onCompleted: () => void;
+  onCompleted: (receipt: ReturnReceiptData) => void;
 };
 
 function isCatalogProduct(value: unknown): value is Product {
@@ -227,15 +213,16 @@ export default function ReturnSaleModal({
 
   const mutation = useMutation({
     mutationFn: async () => {
-      if (!selectedItem) throw new Error("Choose an item from the invoice.");
+      const item = selectedItem;
+      if (!item) throw new Error("Choose an item from the invoice.");
       const payload = await requestJson(
         `/api/sales/${encodeURIComponent(sale.id)}/returns`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            sourceItemIndex: selectedItem.sourceItemIndex,
-            sourceProductId: selectedItem.productId,
+            sourceItemIndex: item.sourceItemIndex,
+            sourceProductId: item.productId,
             quantity: returnQuantity,
             returnType: returnMode,
             reason,
@@ -262,18 +249,27 @@ export default function ReturnSaleModal({
           }),
         },
       );
-      if (!isRecord(payload) || !isRecord(payload.return)) {
+      if (!isRecord(payload) || !isReturnHistory(payload.return)) {
         throw new Error("The server returned an invalid sale return.");
       }
+      return {
+        sale,
+        entry: payload.return,
+        sourceProductName: item.productName,
+        replacementProductName:
+          returnMode === "same"
+            ? item.productName
+            : replacement?.name ?? null,
+      };
     },
-    onSuccess: async () => {
+    onSuccess: async (receipt) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: saleQueryKeys.returns(sale.id),
         }),
         queryClient.invalidateQueries({ queryKey: ["sales", "history"] }),
       ]);
-      onCompleted();
+      onCompleted(receipt);
     },
   });
 

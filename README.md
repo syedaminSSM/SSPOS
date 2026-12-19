@@ -68,6 +68,29 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Locally, the app uses SQLite at `storage/database/pos.sqlite`. The database
+directory is created automatically. Apply schema changes with `npm run db:migrate`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Vercel has a temporary, per-function filesystem. For deployment smoke tests,
+the app uses `/tmp/pos.sqlite`, but its data is not shared reliably between
+function instances and can disappear when an instance is recycled. Use a
+persistent hosted database before relying on Vercel for real users or data.
+Product image uploads are also written to local storage and are not persistent
+on Vercel.
+
+For Vercel Preview testing, set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD`
+to the trusted initial admin's credentials, and add `BETTER_AUTH_SECRET` and
+`BETTER_AUTH_URL` in the Vercel project's Preview environment settings. Use a
+strong unique password and keep it in Vercel's encrypted environment settings,
+not in committed files. New public signups receive cashier access; admin access
+requires both configured values. `.env.test` is a reference only; Vercel does
+not load repository `.env` files. Vercel sets `VERCEL=1`
+automatically, which selects `/tmp/pos.sqlite` and applies the bundled Drizzle
+migrations when a server function initializes. The database and uploaded images
+are still temporary and may differ between function instances or disappear.
+Do not enter real customer or sales data on this test deployment.
+
+See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for the application scope,
+architecture, current functionality, and roadmap.
+
+Check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

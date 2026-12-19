@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { APP_ROLES, isAppRole, type AppRole } from "@/lib/roles";
 
 const inputClassName =
   "w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
@@ -14,7 +13,6 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [appRole, setAppRole] = useState<AppRole>("cashier");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -28,7 +26,6 @@ export default function RegisterPage() {
         name: name.trim(),
         email: email.trim(),
         password,
-        appRole,
         callbackURL: "/dashboard",
       });
 
@@ -142,30 +139,10 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div>
-              <label
-                className="mb-2 block text-sm font-medium text-slate-300"
-                htmlFor="app-role"
-              >
-                Account role
-              </label>
-              <select
-                className={inputClassName}
-                id="app-role"
-                onChange={(event) => {
-                  if (isAppRole(event.target.value)) {
-                    setAppRole(event.target.value);
-                  }
-                }}
-                value={appRole}
-              >
-                {APP_ROLES.map((role) => (
-                  <option key={role} value={role}>
-                    {role.charAt(0).toUpperCase() + role.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <p className="text-sm text-slate-400">
+              New accounts receive cashier access. The initial administrator
+              is configured by the deployment owner.
+            </p>
 
             {error && (
               <p className="text-sm text-rose-300" role="alert">

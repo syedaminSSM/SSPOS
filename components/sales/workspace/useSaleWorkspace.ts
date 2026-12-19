@@ -207,7 +207,11 @@ export function useSaleWorkspace(userId: string) {
     [catalogQuery.data?.products],
   );
   const categories = useMemo(
-    () => ["All", ...catalogQuery.data?.categories.map((category) => category.name) ?? []],
+    () => [
+      "All",
+      ...(catalogQuery.data?.categories?.map((category) => category.name) ??
+        []),
+    ],
     [catalogQuery.data?.categories],
   );
   const filteredProducts = useMemo(() => {

@@ -24,7 +24,7 @@ export const auth = betterAuth({
         type: "string",
         required: true,
         defaultValue: "cashier",
-        input: true,
+        input: false,
       },
     },
   },
@@ -58,6 +58,28 @@ export const auth = betterAuth({
           message: "Choose admin, cashier, or manager.",
         });
       }
+
+      const initialAdminEmail = process.env.INITIAL_ADMIN_EMAIL
+        ?.trim()
+        .toLowerCase();
+      const signupEmail = context.body.email;
+      const isInitialAdmin =
+        initialAdminEmail &&
+        typeof signupEmail === "string" &&
+        signupEmail.trim().toLowerCase() === initialAdminEmail;
+      if (isInitialAdmin) {
+        const initialAdminPassword = process.env.INITIAL_ADMIN_PASSWORD;
+        if (
+          !initialAdminPassword ||
+          context.body.password !== initialAdminPassword
+        ) {
+          throw APIError.from("FORBIDDEN", {
+            code: "INITIAL_ADMIN_SETUP_REQUIRED",
+            message: "The initial administrator setup credentials are invalid.",
+          });
+        }
+      }
+      context.body.appRole = isInitialAdmin ? "admin" : "cashier";
     }),
   },
 });
