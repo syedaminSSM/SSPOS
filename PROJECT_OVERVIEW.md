@@ -6,7 +6,7 @@ A responsive point-of-sale application for small retail and wholesale operations
 
 ## Current Functionality
 
-- **Authentication and roles:** email/password registration and sign-in using Better Auth; admin, manager, and cashier role model with server-side authorization for protected operations. Public signups are assigned cashier access; initial admin creation requires matching `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` deployment secrets.
+- **Authentication and roles:** email/password registration and sign-in using Better Auth; admin, manager, and cashier role model with server-side authorization for protected operations. Public signups are assigned cashier access; `/register/admin-registration-form` creates or promotes only the configured initial admin, and admins can update team roles from the dashboard.
 - **Catalog administration:** manage products, brands, categories, and subcategories; maintain retail, wholesale, and delivery-wholesale prices; upload product and category imagery.
 - **Sales workspace:** search the catalog, select customers, use pricing tiers, edit a cart, save drafts, and complete sales with payment method and amount-paid details.
 - **Invoices and sales history:** unique invoice numbering, searchable/filterable history, sale detail, and receipt views/printing.

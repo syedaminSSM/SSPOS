@@ -90,6 +90,17 @@ migrations when a server function initializes. The database and uploaded images
 are still temporary and may differ between function instances or disappear.
 Do not enter real customer or sales data on this test deployment.
 
+After setting the Preview variables and redeploying, open
+`/register/admin-registration-form` and register with the exact configured
+initial admin email and password. If that account already exists as a cashier,
+the form verifies its password and promotes it to admin. From **Admin > Team
+overview**, administrators can change another user's role; the last admin
+cannot be demoted.
+
+To reset the local database, back it up first, then recreate it with
+`npm run db:migrate`. This applies migrations to the existing database; remove
+the SQLite file first only when you intend to erase all local users and records.
+
 See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for the application scope,
 architecture, current functionality, and roadmap.
 

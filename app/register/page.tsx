@@ -79,6 +79,15 @@ export default function RegisterPage() {
           <p className="mt-2 text-sm text-slate-400">
             Set up your account to access your store workspace.
           </p>
+          <p className="mt-2 text-sm text-slate-500">
+            Setting up the workspace?{" "}
+            <Link
+              className="font-medium text-blue-300 hover:text-blue-200 hover:underline"
+              href="/register/admin-registration-form"
+            >
+              Register the initial admin
+            </Link>
+          </p>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <div>

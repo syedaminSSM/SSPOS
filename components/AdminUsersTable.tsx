@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { AppRole } from "@/lib/roles";
+import { useRouter } from "next/navigation";
+import { APP_ROLES, type AppRole } from "@/lib/roles";
 
 type AdminUser = {
   id: string;
@@ -69,47 +70,7 @@ export default function AdminUsersTable({ users }: { users: AdminUser[] }) {
           </thead>
           <tbody className="divide-y divide-slate-800">
             {filteredUsers.map((member) => (
-              <tr className="transition hover:bg-slate-800/40" key={member.id}>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-500/30 to-violet-500/30 text-sm font-bold text-blue-100 ring-1 ring-white/10">
-                      {getInitials(member.name)}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-slate-100">
-                        {member.name}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {member.email}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  <span className="inline-flex rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium capitalize text-slate-300">
-                    {member.appRole}
-                  </span>
-                </td>
-                <td className="px-6 py-4">
-                  <span
-                    className={`inline-flex items-center gap-2 text-xs font-medium ${
-                      member.emailVerified ? "text-emerald-300" : "text-amber-300"
-                    }`}
-                  >
-                    <span
-                      className={`size-1.5 rounded-full ${
-                        member.emailVerified ? "bg-emerald-400" : "bg-amber-400"
-                      }`}
-                    />
-                    {member.emailVerified ? "Verified" : "Pending"}
-                  </span>
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-slate-400">
-                  {new Intl.DateTimeFormat("en", {
-                    dateStyle: "medium",
-                  }).format(new Date(member.createdAt))}
-                </td>
-              </tr>
+              <AdminUserRow key={`${member.id}-${member.appRole}`} member={member} />
             ))}
             {filteredUsers.length === 0 && (
               <tr>
@@ -130,6 +91,103 @@ export default function AdminUsersTable({ users }: { users: AdminUser[] }) {
         Showing {filteredUsers.length} of {users.length} users
       </div>
     </>
+  );
+}
+
+function AdminUserRow({ member }: { member: AdminUser }) {
+  const router = useRouter();
+  const [role, setRole] = useState(member.appRole);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function saveRole() {
+    if (role === member.appRole) return;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(member.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appRole: role }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(result?.error ?? "Unable to update this user's role.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Unable to reach the server. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <tr className="transition hover:bg-slate-800/40">
+      <td className="px-6 py-4">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-500/30 to-violet-500/30 text-sm font-bold text-blue-100 ring-1 ring-white/10">
+            {getInitials(member.name)}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-slate-100">
+              {member.name}
+            </p>
+            <p className="truncate text-xs text-slate-500">{member.email}</p>
+          </div>
+        </div>
+      </td>
+      <td className="px-6 py-4">
+        <div className="flex min-w-56 items-center gap-2">
+          <select
+            aria-label={`Role for ${member.name}`}
+            className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm capitalize text-slate-100 outline-none focus:border-blue-400"
+            disabled={saving}
+            onChange={(event) => setRole(event.target.value as AppRole)}
+            value={role}
+          >
+            {APP_ROLES.map((appRole) => (
+              <option key={appRole} value={appRole}>
+                {appRole}
+              </option>
+            ))}
+          </select>
+          <button
+            className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={saving || role === member.appRole}
+            onClick={saveRole}
+            type="button"
+          >
+            {saving ? "Saving" : "Save"}
+          </button>
+        </div>
+        {error && (
+          <p className="mt-2 max-w-64 text-xs text-rose-300" role="alert">
+            {error}
+          </p>
+        )}
+      </td>
+      <td className="px-6 py-4">
+        <span
+          className={`inline-flex items-center gap-2 text-xs font-medium ${
+            member.emailVerified ? "text-emerald-300" : "text-amber-300"
+          }`}
+        >
+          <span
+            className={`size-1.5 rounded-full ${
+              member.emailVerified ? "bg-emerald-400" : "bg-amber-400"
+            }`}
+          />
+          {member.emailVerified ? "Verified" : "Pending"}
+        </span>
+      </td>
+      <td className="whitespace-nowrap px-6 py-4 text-slate-400">
+        {new Intl.DateTimeFormat("en", {
+          dateStyle: "medium",
+        }).format(new Date(member.createdAt))}
+      </td>
+    </tr>
   );
 }
 

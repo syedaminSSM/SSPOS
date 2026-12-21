@@ -63,34 +63,24 @@ export const auth = betterAuth({
         ?.trim()
         .toLowerCase();
       const initialAdminPassword = process.env.INITIAL_ADMIN_PASSWORD;
-      if (
-        process.env.VERCEL === "1" &&
-        (!initialAdminEmail || !initialAdminPassword)
-      ) {
-        throw APIError.from("INTERNAL_SERVER_ERROR", {
-          code: "INITIAL_ADMIN_CONFIGURATION_MISSING",
-          message:
-            "Initial admin credentials are not configured for this deployment.",
-        });
-      }
-
       const signupEmail = context.body.email;
-      const isInitialAdmin = Boolean(initialAdminEmail) &&
-        initialAdminEmail &&
-        typeof signupEmail === "string" &&
-        signupEmail.trim().toLowerCase() === initialAdminEmail;
-      if (isInitialAdmin) {
+      const isAdminRegistration = requestedRole === "admin";
+      if (isAdminRegistration) {
         if (
+          !initialAdminEmail ||
           !initialAdminPassword ||
+          typeof signupEmail !== "string" ||
+          signupEmail.trim().toLowerCase() !== initialAdminEmail ||
           context.body.password !== initialAdminPassword
         ) {
           throw APIError.from("FORBIDDEN", {
-            code: "INITIAL_ADMIN_SETUP_REQUIRED",
-            message: "The initial administrator setup credentials are invalid.",
+            code: "ADMIN_REGISTRATION_NOT_ALLOWED",
+            message:
+              "Initial admin credentials are not configured or do not match.",
           });
         }
       }
-      context.body.appRole = isInitialAdmin ? "admin" : "cashier";
+      context.body.appRole = isAdminRegistration ? "admin" : "cashier";
     }),
   },
 });
