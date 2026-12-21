@@ -24,7 +24,7 @@ export const auth = betterAuth({
         type: "string",
         required: true,
         defaultValue: "cashier",
-        input: false,
+        input: true,
       },
     },
   },
@@ -62,13 +62,24 @@ export const auth = betterAuth({
       const initialAdminEmail = process.env.INITIAL_ADMIN_EMAIL
         ?.trim()
         .toLowerCase();
+      const initialAdminPassword = process.env.INITIAL_ADMIN_PASSWORD;
+      if (
+        process.env.VERCEL === "1" &&
+        (!initialAdminEmail || !initialAdminPassword)
+      ) {
+        throw APIError.from("INTERNAL_SERVER_ERROR", {
+          code: "INITIAL_ADMIN_CONFIGURATION_MISSING",
+          message:
+            "Initial admin credentials are not configured for this deployment.",
+        });
+      }
+
       const signupEmail = context.body.email;
-      const isInitialAdmin =
+      const isInitialAdmin = Boolean(initialAdminEmail) &&
         initialAdminEmail &&
         typeof signupEmail === "string" &&
         signupEmail.trim().toLowerCase() === initialAdminEmail;
       if (isInitialAdmin) {
-        const initialAdminPassword = process.env.INITIAL_ADMIN_PASSWORD;
         if (
           !initialAdminPassword ||
           context.body.password !== initialAdminPassword

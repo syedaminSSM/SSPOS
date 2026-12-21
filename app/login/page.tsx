@@ -48,7 +48,7 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background px-4 py-12 sm:px-6">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 shadow-2xl shadow-black/30 md:grid-cols-2">
-        <section className="hidden flex-col justify-between border-r border-slate-800 bg-gradient-to-br from-blue-950/70 via-slate-950 to-slate-950 p-10 text-white md:flex">
+        <section className="hidden flex-col justify-between border-r border-slate-800 bg-linear-to-br from-blue-950/70 via-slate-950 to-slate-950 p-10 text-white md:flex">
           <Link className="text-xl font-bold" href="/">
             Stock<span className="text-blue-400">wise</span>
           </Link>
